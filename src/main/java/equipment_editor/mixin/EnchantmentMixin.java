@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// every neoforge enchantability check ends up here
 @Mixin(Enchantment.class)
 public abstract class EnchantmentMixin {
     @Inject(method = "isSupportedItem", at = @At("RETURN"), cancellable = true)

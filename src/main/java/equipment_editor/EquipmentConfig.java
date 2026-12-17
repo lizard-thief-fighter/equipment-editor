@@ -42,6 +42,8 @@ public final class EquipmentConfig {
 
     public static List<Rule> RULES = new ArrayList<>();
 
+    public static Map<String, Integer> STACK_SIZES = Map.of();
+
     public static void load() {
         try {
             if (!Files.exists(CONFIG_PATH)) writeExample();
@@ -53,10 +55,12 @@ public final class EquipmentConfig {
                 warnUnknownKeys(json.getAsJsonObject());
                 ConfigFile config = GSON.fromJson(json, ConfigFile.class);
                 RULES = config == null || config.rules == null ? new ArrayList<>() : config.rules;
+                STACK_SIZES = config == null || config.stackSizes == null ? Map.of() : Map.copyOf(config.stackSizes);
             }
         } catch (Exception e) {
             LOGGER.error("Could not load {}", CONFIG_PATH, e);
             RULES = new ArrayList<>();
+            STACK_SIZES = Map.of();
         }
         EquipmentModifier.rebuildRuleIndex();
     }
@@ -69,10 +73,9 @@ public final class EquipmentConfig {
         }
     }
 
-    // gson ignores unknown keys, warn instead
     private static void warnUnknownKeys(JsonObject root) {
         for (String key : root.keySet()) {
-            if (!key.equals("rules")) LOGGER.warn("Unknown key \"{}\" in {} is ignored", key, CONFIG_PATH);
+            if (!key.equals("rules") && !key.equals("stackSizes")) LOGGER.warn("Unknown key \"{}\" in {} is ignored", key, CONFIG_PATH);
         }
         JsonElement rules = root.get("rules");
         if (rules == null || !rules.isJsonArray()) return;
@@ -88,13 +91,17 @@ public final class EquipmentConfig {
 
     private static final class ConfigFile {
         List<Rule> rules;
+        Map<String, Integer> stackSizes;
     }
 
     public static final class Rule {
         public List<String> items = new ArrayList<>();
         public Integer durability;
         public Boolean unbreakable;
+        public Boolean isTool;
         public Integer maxStackSize;
+        public Integer nutrition;
+        public Double saturationModifier;
         public Boolean fireResistant;
         public String rarity;
         public Double attackDamage;

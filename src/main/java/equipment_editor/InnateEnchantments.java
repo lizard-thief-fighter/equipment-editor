@@ -30,7 +30,6 @@ public final class InnateEnchantments {
 
     private static Map<ResourceLocation, Map<ResourceKey<Enchantment>, Integer>> byItem = Map.of();
 
-    // per side, to get an enchantment's key
     private static volatile Registry<Enchantment> serverRegistry;
     private static volatile Registry<Enchantment> clientRegistry;
 
@@ -129,7 +128,6 @@ public final class InnateEnchantments {
         return stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
     }
 
-    // innate is off while stack has a conflicting enchant (quark rule)
     private static boolean compatible(ItemEnchantments applied, Holder<Enchantment> innate) {
         for (Holder<Enchantment> enchantment : applied.keySet()) {
             if (!enchantment.equals(innate) && !Enchantment.areCompatible(enchantment, innate)) return false;

@@ -3,6 +3,21 @@
   "minVersion": "0.8",
   "package": "equipment_editor.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["EnchantmentMixin", "ItemStackMixin"],
+  "mixins": [
+    "EnchantmentMixin",
+    "ItemStackMixin",
+    "stack.AnvilMenuMixin",
+    "stack.BucketableMixin",
+    "stack.ComponentItemHandlerMixin",
+    "stack.ContainerMixin",
+    "stack.ContainersMixin",
+    "stack.DataComponentsMixin",
+    "stack.EntityEquipmentInvWrapperMixin",
+    "stack.FurnaceFuelSlotMixin",
+    "stack.ItemEntityMixin",
+    "stack.ItemStackHandlerMixin",
+    "stack.SolidBucketItemMixin"
+  ],
+  "client": ["stack.GuiGraphicsMixin"],
   "injectors": { "defaultRequire": 1 }
 }

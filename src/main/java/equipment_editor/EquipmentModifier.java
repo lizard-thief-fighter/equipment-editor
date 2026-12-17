@@ -17,6 +17,7 @@ import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.Unbreakable;
 import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
@@ -36,11 +37,16 @@ public final class EquipmentModifier {
     private static final Logger LOGGER = EquipmentConfig.LOGGER;
     private static final String NAMESPACE = EquipmentEditorMod.MOD_ID;
     private static final String VANILLA_NAMESPACE = "minecraft";
-    private static final int MAX_STACK_SIZE = 99;
+
+    public static final int MAX_STACK_SIZE = 1000;
 
     private static Map<ResourceLocation, EquipmentConfig.Rule> itemRules = Map.of();
 
     private EquipmentModifier() {}
+
+    static EquipmentConfig.Rule ruleFor(Item item) {
+        return itemRules.get(BuiltInRegistries.ITEM.getKey(item));
+    }
 
     static void rebuildRuleIndex() {
         Map<ResourceLocation, EquipmentConfig.Rule> items = new HashMap<>();
@@ -112,7 +118,7 @@ public final class EquipmentModifier {
 
         if (maxDamage != null) {
             builder.set(DataComponents.MAX_DAMAGE, maxDamage);
-            // needs DAMAGE + no stacking to take damage
+
             if (!base.has(DataComponents.DAMAGE)) builder.set(DataComponents.DAMAGE, 0);
             if (stackSize > 1) builder.set(DataComponents.MAX_STACK_SIZE, 1);
         }
@@ -130,6 +136,20 @@ public final class EquipmentModifier {
             if (rarity != null) builder.set(DataComponents.RARITY, rarity);
             else LOGGER.warn("{}: unknown rarity \"{}\"; ignored", itemId, rule.rarity);
         }
+        if (rule.nutrition != null || rule.saturationModifier != null) {
+            FoodProperties food = base.get(DataComponents.FOOD);
+            if (food == null) {
+                LOGGER.warn("{}: not a food; nutrition/saturationModifier ignored", itemId);
+            } else {
+                int nutrition = rule.nutrition != null ? Math.max(0, rule.nutrition) : food.nutrition();
+
+                float saturation = rule.saturationModifier != null
+                    ? Math.max(0.0f, nutrition * rule.saturationModifier.floatValue() * 2.0f)
+                    : food.saturation();
+                builder.set(DataComponents.FOOD, new FoodProperties(nutrition, saturation, food.canAlwaysEat(),
+                    food.eatSeconds(), food.usingConvertsTo(), food.effects()));
+            }
+        }
         if (rule.miningSpeed != null) {
             float speed = Math.max(0.0f, rule.miningSpeed.floatValue());
             Tool tool = base.get(DataComponents.TOOL);
@@ -138,7 +158,6 @@ public final class EquipmentModifier {
         }
     }
 
-    // proper blocks use rule speeds, so scale fastest rule to speed
     private static Tool withMiningSpeed(Tool tool, float speed) {
         float fastest = 0.0f;
         for (Tool.Rule rule : tool.rules()) {
@@ -257,7 +276,6 @@ public final class EquipmentModifier {
     private static void replace(ItemAttributeModifierEvent event, String itemNamespace,
                                 Holder<Attribute> attribute, String property, double amount,
                                 EquipmentSlotGroup slot) {
-        // id per slot so worn pieces stack
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath(NAMESPACE,
             sanitize(property) + "." + slot.getSerializedName());
         replace(event, itemNamespace, attribute, id, amount, slot);
