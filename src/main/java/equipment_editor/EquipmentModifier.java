@@ -99,7 +99,9 @@ public final class EquipmentModifier {
                 LOGGER.warn("{}: durability resolves to {} (needs at least 1); ignored", itemId, rounded);
             }
         }
-        boolean damageable = maxDamage != null || baseMaxDamage > 0;
+        boolean unbreakable = Boolean.TRUE.equals(rule.unbreakable);
+        if (unbreakable) maxDamage = null;
+        boolean damageable = !unbreakable && (maxDamage != null || baseMaxDamage > 0);
 
         int stackSize = base.getOrDefault(DataComponents.MAX_STACK_SIZE, 1);
         if (rule.maxStackSize != null) {
@@ -124,8 +126,11 @@ public final class EquipmentModifier {
         }
 
         if (rule.unbreakable != null) {
-            if (rule.unbreakable) builder.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
-            else builder.remove(DataComponents.UNBREAKABLE);
+            if (rule.unbreakable) {
+                builder.set(DataComponents.UNBREAKABLE, new Unbreakable(true));
+                builder.remove(DataComponents.MAX_DAMAGE);
+                builder.remove(DataComponents.DAMAGE);
+            } else builder.remove(DataComponents.UNBREAKABLE);
         }
         if (rule.fireResistant != null) {
             if (rule.fireResistant) builder.set(DataComponents.FIRE_RESISTANT, Unit.INSTANCE);

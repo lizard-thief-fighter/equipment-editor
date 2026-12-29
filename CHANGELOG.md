@@ -1,5 +1,9 @@
 # changelog
 
+## 0.6.0
+- `"*"` in `stackSizes` hits everything that already stacks
+- unbreakable stuff has no durability at all now, so it can stack
+
 ## 0.5.0
 - stacks go up to 1000 now, `maxStackSize` n `stackSizes` too
 - small font for counts, 1K in slots

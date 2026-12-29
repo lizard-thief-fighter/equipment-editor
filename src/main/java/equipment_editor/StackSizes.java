@@ -22,7 +22,7 @@ public final class StackSizes {
     private static volatile Map<Item, Integer> sizes = Map.of();
 
     public static void onTagsUpdated(TagsUpdatedEvent event) {
-        Map<Item, Integer> exact = new IdentityHashMap<>(), tagged = new IdentityHashMap<>(), spaced = new IdentityHashMap<>();
+        Map<Item, Integer> exact = new IdentityHashMap<>(), tagged = new IdentityHashMap<>(), spaced = new IdentityHashMap<>(), all = new IdentityHashMap<>();
         boolean warn = event.getUpdateCause() != TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED;
 
         EquipmentConfig.STACK_SIZES.forEach((key, value) -> {
@@ -30,7 +30,11 @@ public final class StackSizes {
             int size = Mth.clamp(value, 1, EquipmentModifier.MAX_STACK_SIZE);
             if (warn && size != value) LOGGER.warn("stackSizes \"{}\": {} is outside 1-{}; using {}", key, value, EquipmentModifier.MAX_STACK_SIZE, size);
 
-            if (key.startsWith("#")) {
+            if (key.equals("*")) {
+                for (Item item : BuiltInRegistries.ITEM) {
+                    if (item.components().getOrDefault(DataComponents.MAX_STACK_SIZE, 1) > 1) all.put(item, size);
+                }
+            } else if (key.startsWith("#")) {
                 ResourceLocation id = ResourceLocation.tryParse(key.substring(1));
                 if (id == null) { if (warn) LOGGER.warn("stackSizes: bad tag \"{}\"; ignored", key); return; }
                 var tag = BuiltInRegistries.ITEM.getTag(TagKey.create(Registries.ITEM, id));
@@ -50,7 +54,8 @@ public final class StackSizes {
             }
         });
 
-        Map<Item, Integer> out = new IdentityHashMap<>(spaced);
+        Map<Item, Integer> out = all;
+        out.putAll(spaced);
         out.putAll(tagged);
         out.putAll(exact);
 
