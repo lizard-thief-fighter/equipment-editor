@@ -38,13 +38,13 @@ public final class InnateEnchantments {
     static void rebuild(Map<ResourceLocation, EquipmentConfig.Rule> itemRules) {
         Map<ResourceLocation, Map<ResourceKey<Enchantment>, Integer>> index = new HashMap<>();
         itemRules.forEach((item, rule) -> {
-            if (rule.enchantments == null || rule.enchantments.isEmpty()) return;
+            if (rule.enchantments.isEmpty()) return;
             Map<ResourceKey<Enchantment>, Integer> levels = new LinkedHashMap<>();
             rule.enchantments.forEach((key, level) -> {
-                ResourceLocation id = key == null ? null : ResourceLocation.tryParse(key.trim());
+                ResourceLocation id = ResourceLocation.tryParse(key.trim());
                 if (id == null) {
                     LOGGER.warn("{}: invalid enchantment ID \"{}\"; ignored", item, key);
-                } else if (level == null || level < 1) {
+                } else if (level < 1) {
                     LOGGER.warn("{}: enchantment {} needs a level of at least 1; ignored", item, id);
                 } else {
                     levels.put(ResourceKey.create(Registries.ENCHANTMENT, id), level);

@@ -1,10 +1,11 @@
 package equipment_editor;
 
+import com.electronwill.nightconfig.core.UnmodifiableConfig;
+import com.electronwill.nightconfig.toml.TomlFormat;
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import net.neoforged.fml.loading.FMLPaths;
 import org.slf4j.Logger;
@@ -30,8 +31,8 @@ public final class EquipmentConfig {
 
     static final Logger LOGGER = LogUtils.getLogger();
 
-    public static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("equipment_editor.json");
-    private static final String EXAMPLE_RESOURCE = "/equipment_editor-example.json";
+    public static final Path CONFIG_PATH = FMLPaths.CONFIGDIR.get().resolve("equipment_editor.toml");
+    private static final String EXAMPLE_RESOURCE = "/equipment_editor-example.toml";
     private static final Gson GSON = new Gson();
     private static final List<Field> RULE_FIELDS = Arrays.stream(Rule.class.getFields())
         .filter(field -> !Modifier.isStatic(field.getModifiers()))
@@ -48,14 +49,11 @@ public final class EquipmentConfig {
         try {
             if (!Files.exists(CONFIG_PATH)) writeExample();
             try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
-                JsonElement json = JsonParser.parseReader(reader);
-                if (!json.isJsonObject()) {
-                    throw new JsonParseException("Expected an object with a \"rules\" array");
-                }
+                JsonElement json = toJson(TomlFormat.instance().createParser().parse(reader));
                 warnUnknownKeys(json.getAsJsonObject());
                 ConfigFile config = GSON.fromJson(json, ConfigFile.class);
-                RULES = config == null || config.rules == null ? new ArrayList<>() : config.rules;
-                STACK_SIZES = config == null || config.stackSizes == null ? Map.of() : Map.copyOf(config.stackSizes);
+                RULES = config.rules == null ? new ArrayList<>() : config.rules;
+                STACK_SIZES = config.stackSizes == null ? Map.of() : Map.copyOf(config.stackSizes);
             }
         } catch (Exception e) {
             LOGGER.error("Could not load {}", CONFIG_PATH, e);
@@ -63,6 +61,20 @@ public final class EquipmentConfig {
             STACK_SIZES = Map.of();
         }
         EquipmentModifier.rebuildRuleIndex();
+    }
+
+    private static JsonElement toJson(Object value) {
+        if (value instanceof UnmodifiableConfig config) {
+            JsonObject object = new JsonObject();
+            config.valueMap().forEach((key, entry) -> object.add(key, toJson(entry)));
+            return object;
+        }
+        if (value instanceof Collection<?> list) {
+            JsonArray array = new JsonArray();
+            list.forEach(entry -> array.add(toJson(entry)));
+            return array;
+        }
+        return GSON.toJsonTree(value);
     }
 
     private static void writeExample() throws IOException {
@@ -129,8 +141,8 @@ public final class EquipmentConfig {
             } catch (IllegalAccessException e) {
                 throw new IllegalStateException(e);
             }
-            if (source.attributes != null) attributes.putAll(source.attributes);
-            if (source.enchantments != null) enchantments.putAll(source.enchantments);
+            attributes.putAll(source.attributes);
+            enchantments.putAll(source.enchantments);
         }
     }
 }

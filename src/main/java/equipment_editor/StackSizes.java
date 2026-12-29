@@ -26,9 +26,8 @@ public final class StackSizes {
         boolean warn = event.getUpdateCause() != TagsUpdatedEvent.UpdateCause.CLIENT_PACKET_RECEIVED;
 
         EquipmentConfig.STACK_SIZES.forEach((key, value) -> {
-            if (value == null) return;
-            int size = Mth.clamp(value, 1, EquipmentModifier.MAX_STACK_SIZE);
-            if (warn && size != value) LOGGER.warn("stackSizes \"{}\": {} is outside 1-{}; using {}", key, value, EquipmentModifier.MAX_STACK_SIZE, size);
+            int size = Mth.clamp(value, 1, Item.ABSOLUTE_MAX_STACK_SIZE);
+            if (warn && size != value) LOGGER.warn("stackSizes \"{}\": {} is outside 1-{}; using {}", key, value, Item.ABSOLUTE_MAX_STACK_SIZE, size);
 
             if (key.equals("*")) {
                 for (Item item : BuiltInRegistries.ITEM) {

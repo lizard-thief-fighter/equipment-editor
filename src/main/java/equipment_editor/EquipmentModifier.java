@@ -38,8 +38,6 @@ public final class EquipmentModifier {
     private static final String NAMESPACE = EquipmentEditorMod.MOD_ID;
     private static final String VANILLA_NAMESPACE = "minecraft";
 
-    public static final int MAX_STACK_SIZE = 1000;
-
     private static Map<ResourceLocation, EquipmentConfig.Rule> itemRules = Map.of();
 
     private EquipmentModifier() {}
@@ -52,10 +50,8 @@ public final class EquipmentModifier {
         Map<ResourceLocation, EquipmentConfig.Rule> items = new HashMap<>();
 
         for (EquipmentConfig.Rule rule : EquipmentConfig.RULES) {
-            if (rule == null || rule.items == null) continue;
-
             for (String item : rule.items) {
-                if (item == null || item.isBlank()) continue;
+                if (item.isBlank()) continue;
                 ResourceLocation id = ResourceLocation.tryParse(item.trim());
                 if (id == null) {
                     LOGGER.warn("Invalid item ID \"{}\" in rules is ignored", item);
@@ -105,10 +101,10 @@ public final class EquipmentModifier {
 
         int stackSize = base.getOrDefault(DataComponents.MAX_STACK_SIZE, 1);
         if (rule.maxStackSize != null) {
-            int requested = Mth.clamp(rule.maxStackSize, 1, MAX_STACK_SIZE);
+            int requested = Mth.clamp(rule.maxStackSize, 1, Item.ABSOLUTE_MAX_STACK_SIZE);
             if (requested != rule.maxStackSize) {
                 LOGGER.warn("{}: maxStackSize {} is outside 1-{}; using {}",
-                    itemId, rule.maxStackSize, MAX_STACK_SIZE, requested);
+                    itemId, rule.maxStackSize, Item.ABSOLUTE_MAX_STACK_SIZE, requested);
             }
             if (requested > 1 && damageable) {
                 LOGGER.warn("{}: items with durability cannot stack; maxStackSize ignored", itemId);
@@ -213,14 +209,10 @@ public final class EquipmentModifier {
             replace(event, itemNamespace, Attributes.MOVEMENT_SPEED, "movement_speed",
                 rule.movementSpeed, worn);
 
-        if (rule.attributes != null) {
-            for (Map.Entry<String, Double> entry : rule.attributes.entrySet()) {
-                if (entry.getValue() == null) continue;
-                Holder<Attribute> attribute = attributeHolder(entry.getKey());
-                if (attribute != null) {
-                    replace(event, itemNamespace, attribute, "attribute_" + entry.getKey(),
-                        entry.getValue(), worn);
-                }
+        for (Map.Entry<String, Double> entry : rule.attributes.entrySet()) {
+            Holder<Attribute> attribute = attributeHolder(entry.getKey());
+            if (attribute != null) {
+                replace(event, itemNamespace, attribute, "attribute_" + entry.getKey(), entry.getValue(), worn);
             }
         }
     }
@@ -252,7 +244,6 @@ public final class EquipmentModifier {
     }
 
     private static void warnUnknownAttributes(EquipmentConfig.Rule rule) {
-        if (rule.attributes == null) return;
         for (String key : rule.attributes.keySet()) {
             if (attributeHolder(key) == null) {
                 LOGGER.warn("Unknown attribute \"{}\" in rules is ignored", key);

@@ -15,7 +15,7 @@ public class SolidBucketItemMixin {
     @WrapOperation(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setItemInHand(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/ItemStack;)V"))
     private void equipment_editor$stackedSnow(Player player, InteractionHand hand, ItemStack result, Operation<Void> original) {
         ItemStack held = player.getItemInHand(hand);
-        if (held.getCount() > 1 && !player.hasInfiniteMaterials()) {
+        if (!held.isEmpty() && !player.hasInfiniteMaterials()) {
             ItemStack bucket = new ItemStack(Items.BUCKET);
             if (!player.getInventory().add(bucket)) player.drop(bucket, false);
             return;

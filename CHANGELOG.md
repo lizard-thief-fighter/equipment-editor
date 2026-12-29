@@ -1,5 +1,18 @@
 # changelog
 
+## 0.6.4
+- stacks stop at 99 now, all the stuff for 1000 is gone, small font too. if you have bigger stacks split them before updating
+
+## 0.6.3
+- less mixins. dont stack lava buckets, fish buckets or enchanted books, nothing looks out for those anymore
+
+## 0.6.2
+- unbreakable gear goes in the enchanting table again
+- placing powder snow from a stack doesnt eat the last bucket
+
+## 0.6.1
+- config is toml now, `equipment_editor.toml`. the old json isnt read anymore
+
 ## 0.6.0
 - `"*"` in `stackSizes` hits everything that already stacks
 - unbreakable stuff has no durability at all now, so it can stack
